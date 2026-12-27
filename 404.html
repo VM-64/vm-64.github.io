@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="slate">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 — Route Not Found | play-js-games</title>
+  <style>
+    :root,[data-theme="slate"]{--bg:#0f172a;--card:#1e293b;--border:#334155;--text:#f8fafc;--muted:#94a3b8;--accent:#2563eb;--cbg:#020617;--ship:#38bdf8;--laser:#22d3ee;--enemy:#f43f5e}
+    [data-theme="paper"]{--bg:#f8fafc;--card:#fff;--border:#cbd5e1;--text:#0f172a;--muted:#475569;--accent:#2563eb;--cbg:#0f172a;--ship:#38bdf8;--laser:#34d399;--enemy:#fb7185}
+    [data-theme="terracotta"]{--bg:#1c1412;--card:#291d1a;--border:#4a352f;--text:#fdf8f6;--muted:#d6beb6;--accent:#ea580c;--cbg:#120b0a;--ship:#fb923c;--laser:#fde047;--enemy:#f43f5e}
+    [data-theme="scholar"]{--bg:#141b18;--card:#1e2924;--border:#33463e;--text:#f0fdf4;--muted:#a7c4b5;--accent:#059669;--cbg:#0b110e;--ship:#34d399;--laser:#a7f3d0;--enemy:#fb923c}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;font-family:system-ui,sans-serif;background:var(--bg);color:var(--text);padding:1rem;display:flex;justify-content:center}
+    .wrap{max-width:740px;width:100%;display:flex;flex-direction:column;gap:1rem}
+    .card{padding:1.25rem;border-radius:14px;background:var(--card);border:1px solid var(--border);box-shadow:0 14px 30px rgba(0,0,0,.3)}
+    .row{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap}
+    .badge{font:600 .78rem monospace;color:var(--accent);background:color-mix(in srgb,var(--accent) 15%,transparent);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);padding:.2rem .6rem;border-radius:999px}
+    select{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:.25rem .5rem;font-size:.8rem}
+    h1{margin:.5rem 0 .25rem;font-size:1.35rem}
+    p{margin:0 0 .75rem;color:var(--muted);font-size:.9rem}
+    .url-box{font:400 .78rem monospace;background:var(--bg);border:1px solid var(--border);padding:.4rem .65rem;border-radius:8px;margin-bottom:.75rem;color:var(--muted);word-break:break-all}
+    .hud{display:flex;justify-content:space-between;font:600 .8rem monospace;margin-bottom:.4rem;color:var(--muted)}
+    .hud strong{color:var(--text)}
+    canvas{width:100%;height:250px;display:block;background:var(--cbg);border:1px solid var(--border);border-radius:10px}
+    .hint{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-top:.55rem;font-size:.8rem;color:var(--muted)}
+    kbd{background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:.1rem .35rem;font:600 .74rem monospace;color:var(--text)}
+    .btn{padding:.5rem .9rem;border-radius:8px;text-decoration:none;font-weight:600;font-size:.84rem;border:none;cursor:pointer;display:inline-block}
+    .pri{background:var(--accent);color:#fff}
+    .sec{background:var(--border);color:var(--text)}
+    .frame-wrap{position:relative;height:320px;border-radius:10px;overflow:hidden;border:1px solid var(--border);margin-top:.75rem}
+    iframe{width:100%;height:100%;border:none}
+    .overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(15,23,42,.92),rgba(15,23,42,.2) 50%,transparent);display:flex;align-items:flex-end;justify-content:space-between;padding:.85rem;gap:.5rem;flex-wrap:wrap}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <main class="card">
+      <div class="row">
+        <span class="badge">HTTP 404 • ROUTE NOT FOUND</span>
+        <select id="theme" aria-label="Theme">
+          <option value="slate">Midnight Slate</option>
+          <option value="paper">Clean Paper Light</option>
+          <option value="terracotta">Warm Terracotta</option>
+          <option value="scholar">Classic Scholar</option>
+        </select>
+      </div>
+      <h1>Lost in Deep Space</h1>
+      <p>Mistyped URL! Blast the stray 404 bugs below or launch the main arcade underneath.</p>
+      <div class="url-box" id="badUrl"></div>
+      <div class="hud">
+        <span>SCORE: <strong id="sc">0</strong> • BEST: <strong id="hi">0</strong></span>
+        <span>HULL: <strong id="hp">3</strong></span>
+      </div>
+      <canvas id="c" width="700" height="250"></canvas>
+      <div class="hint">
+        <span>Move: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>Arrows</kbd> • Shoot: <kbd>Space</kbd></span>
+        <button id="rst" class="btn sec" type="button" style="padding:.25rem .6rem;font-size:.76rem">Restart</button>
+      </div>
+    </main>
+
+    <section class="card">
+      <div class="row">
+        <div>
+          <div style="font-size:.75rem;color:var(--muted)">Main Website:</div>
+          <a href="https://github.io" style="font:700 .88rem monospace;color:var(--accent);text-decoration:none">https://github.io</a>
+        </div>
+        <a class="btn pri" href="https://github.io">Launch CS Arcade &rarr;</a>
+      </div>
+      <div class="frame-wrap">
+        <iframe src="https://github.io" title="play-js-games Preview" loading="lazy"></iframe>
+        <div class="overlay">
+          <span style="color:#f8fafc;font-size:.85rem;font-weight:600">play-js-games — CS Arcade &amp; Algorithm Lab</span>
+          <a class="btn pri" href="https://github.io">Open Full Site</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    document.getElementById("badUrl").textContent = "Requested URL: " + location.href;
+    document.getElementById("theme").onchange = e => document.documentElement.dataset.theme = e.target.value;
+
+    const c = document.getElementById("c"), ctx = c.getContext("2d");
+    const scEl = document.getElementById("sc"), hiEl = document.getElementById("hi"), hpEl = document.getElementById("hp");
+    let score = 0, best = 0, lives = 3, over = false, last = 0, spawn = 0, cd = 0, lasers = [], enemies = [];
+    const keys = {}, ship = { x: 350, y: 215, r: 12, spd: 300 };
+    const stars = Array.from({ length: 40 }, () => ({ x: Math.random() * 700, y: Math.random() * 250, v: 20 + Math.random() * 40 }));
+
+    onkeydown = e => { if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code)) e.preventDefault(); keys[e.code] = true; };
+    onkeyup = e => keys[e.code] = false;
+    const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+    document.getElementById("rst").onclick = () => {
+      score = 0; lives = 3; over = false; lasers = []; enemies = [];
+      ship.x = 350; ship.y = 215; scEl.textContent = 0; hpEl.textContent = 3;
+    };
+
+    function loop(t) {
+      const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
+      stars.forEach(s => { s.y += s.v * dt; if (s.y > 250) { s.y = 0; s.x = Math.random() * 700; } });
+
+      if (!over) {
+        let dx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
+        let dy = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0);
+        if (dx && dy) { dx *= 0.707; dy *= 0.707; }
+        ship.x = Math.max(18, Math.min(682, ship.x + dx * ship.spd * dt));
+        ship.y = Math.max(18, Math.min(232, ship.y + dy * ship.spd * dt));
+
+        cd = Math.max(0, cd - dt);
+        if (keys.Space && cd === 0) { lasers.push({ x: ship.x, y: ship.y - 12 }); cd = 0.18; }
+        lasers.forEach(l => l.y -= 480 * dt);
+        lasers = lasers.filter(l => l.y > -10);
+
+        if ((spawn -= dt) <= 0) {
+          const r = 13 + Math.random() * 6;
+          enemies.push({ x: r + Math.random() * (700 - r * 2), y: -r, r, v: 90 + Math.min(140, score * 2) });
+          spawn = Math.max(0.35, 1 - score * 0.015);
+        }
+
+        for (let i = enemies.length - 1; i >= 0; i--) {
+          const e = enemies[i]; e.y += e.v * dt;
+          const hitL = lasers.findIndex(l => Math.hypot(e.x - l.x, e.y - l.y) < e.r + 4);
+          if (hitL > -1) {
+            lasers.splice(hitL, 1); enemies.splice(i, 1);
+            score += 10; best = Math.max(best, score);
+            scEl.textContent = score; hiEl.textContent = best; continue;
+          }
+          if (Math.hypot(e.x - ship.x, e.y - ship.y) < e.r + 9 || e.y - e.r > 250) {
+            enemies.splice(i, 1); hpEl.textContent = Math.max(0, --lives);
+            if (lives <= 0) over = true;
+          }
+        }
+      }
+
+      ctx.clearRect(0, 0, 700, 250);
+      ctx.fillStyle = "rgba(255,255,255,0.45)";
+      stars.forEach(s => ctx.fillRect(s.x, s.y, 1.5, 1.5));
+
+      ctx.fillStyle = css("--laser");
+      lasers.forEach(l => ctx.fillRect(l.x - 2, l.y - 8, 4, 12));
+
+      enemies.forEach(e => {
+        ctx.fillStyle = css("--enemy"); ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, 6.28); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.font = "bold 10px monospace"; ctx.textAlign = "center"; ctx.fillText("404", e.x, e.y + 3);
+      });
+
+      ctx.fillStyle = css("--ship"); ctx.beginPath();
+      ctx.moveTo(ship.x, ship.y - 13); ctx.lineTo(ship.x - 11, ship.y + 12); ctx.lineTo(ship.x, ship.y + 6); ctx.lineTo(ship.x + 11, ship.y + 12);
+      ctx.fill();
+
+      if (over) {
+        ctx.fillStyle = "rgba(2,6,23,.8)"; ctx.fillRect(0, 0, 700, 250);
+        ctx.fillStyle = "#f8fafc"; ctx.font = "bold 19px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("HULL BREACHED — SCORE: " + score, 350, 120);
+        ctx.fillStyle = "#94a3b8"; ctx.font = "13px sans-serif";
+        ctx.fillText("Click Restart above or launch the main website below", 350, 144);
+      }
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
+
