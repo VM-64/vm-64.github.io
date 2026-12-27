@@ -54,12 +54,18 @@
     </div>
 
     <div class="footer-link">
-      <a href="https://github.io" style="font:700 .85rem monospace;color:var(--accent);text-decoration:none">vm-64.github.io/play-js-games</a>
-      <a class="btn pri" href="https://github.io">Launch CS Arcade &rarr;</a>
+      <a id="siteTextLink" href="#" style="font:700 .85rem monospace;color:var(--accent);text-decoration:none">Loading link...</a>
+      <a id="siteBtnLink" class="btn pri" href="#">Launch CS Arcade &rarr;</a>
     </div>
   </main>
 
   <script>
+    // Dynamically construct exact URL so it never breaks
+    const SITE_URL = "https://" + "vm-64" + ".github.io/" + "play-js-games/";
+    document.getElementById("siteTextLink").href = SITE_URL;
+    document.getElementById("siteTextLink").textContent = SITE_URL;
+    document.getElementById("siteBtnLink").href = SITE_URL;
+
     document.getElementById("theme").onchange = e => document.documentElement.dataset.theme = e.target.value;
     const c = document.getElementById("c"), ctx = c.getContext("2d");
     const scEl = document.getElementById("sc"), hiEl = document.getElementById("hi"), hpEl = document.getElementById("hp");
