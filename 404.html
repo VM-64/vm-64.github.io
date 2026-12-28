@@ -3,14 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="arcade-hidden" content="true" />
   <title>404 — Page Not Found | play-js-games</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("404_theme");
+        if (t === "slate" || t === "paper" || t === "terracotta" || t === "scholar") {
+          document.documentElement.dataset.theme = t;
+        }
+      } catch (e) {}
+    })();
+  </script>
   <style>
     :root,[data-theme="slate"]{--bg:#0f172a;--card:#1e293b;--border:#334155;--text:#f8fafc;--muted:#94a3b8;--accent:#2563eb;--cbg:#020617;--ship:#38bdf8;--laser:#22d3ee;--enemy:#f43f5e}
     [data-theme="paper"]{--bg:#f8fafc;--card:#fff;--border:#cbd5e1;--text:#0f172a;--muted:#475569;--accent:#2563eb;--cbg:#0f172a;--ship:#38bdf8;--laser:#34d399;--enemy:#fb7185}
     [data-theme="terracotta"]{--bg:#1c1412;--card:#291d1a;--border:#4a352f;--text:#fdf8f6;--muted:#d6beb6;--accent:#ea580c;--cbg:#120b0a;--ship:#fb923c;--laser:#fde047;--enemy:#f43f5e}
     [data-theme="scholar"]{--bg:#141b18;--card:#1e2924;--border:#33463e;--text:#f0fdf4;--muted:#a7c4b5;--accent:#059669;--cbg:#0b110e;--ship:#34d399;--laser:#a7f3d0;--enemy:#fb923c}
     *{box-sizing:border-box}
-    body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:var(--bg);color:var(--text);padding:1rem}
+    body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);padding:1rem}
     .card{max-width:600px;width:100%;padding:1.5rem;border-radius:16px;background:var(--card);border:1px solid var(--border);box-shadow:0 16px 36px rgba(0,0,0,.35)}
     .row{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap}
     .badge{font:600 .78rem monospace;color:var(--accent);background:color-mix(in srgb,var(--accent) 15%,transparent);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);padding:.2rem .6rem;border-radius:999px}
@@ -19,13 +31,14 @@
     p{margin:0 0 .85rem;color:var(--muted);font-size:.92rem}
     .hud{display:flex;justify-content:space-between;font:600 .8rem monospace;margin-bottom:.4rem;color:var(--muted)}
     .hud strong{color:var(--text)}
-    canvas{width:100%;height:260px;display:block;background:var(--cbg);border:1px solid var(--border);border-radius:12px}
+    canvas{width:100%;height:auto;aspect-ratio:560/260;display:block;background:var(--cbg);border:1px solid var(--border);border-radius:12px;touch-action:none;cursor:crosshair}
     .hint{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-top:.6rem;font-size:.8rem;color:var(--muted)}
     kbd{background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:.1rem .35rem;font:600 .74rem monospace;color:var(--text)}
     .footer-link{margin-top:1.1rem;padding-top:1rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap}
     .btn{padding:.55rem 1rem;border-radius:8px;text-decoration:none;font-weight:600;font-size:.88rem;border:none;cursor:pointer;display:inline-block}
     .pri{background:var(--accent);color:#fff}
     .sec{background:var(--border);color:var(--text)}
+    :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   </style>
 </head>
 <body>
@@ -47,101 +60,278 @@
       <span>SCORE: <strong id="sc">0</strong> • BEST: <strong id="hi">0</strong></span>
       <span>HULL: <strong id="hp">3</strong></span>
     </div>
-    <canvas id="c" width="560" height="260"></canvas>
+    <canvas id="c" width="560" height="260" aria-label="Lost in Deep Space 404 mini-game"></canvas>
     <div class="hint">
-      <span>Move: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>Arrows</kbd> • Shoot: <kbd>Space</kbd></span>
+      <span>Move: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>Arrows</kbd> • Shoot: <kbd>Space</kbd> / Drag</span>
       <button id="rst" class="btn sec" type="button" style="padding:.25rem .6rem;font-size:.76rem">Restart</button>
     </div>
 
     <div class="footer-link">
-      <a id="siteTextLink" href="#" style="font:700 .85rem monospace;color:var(--accent);text-decoration:none">Loading link...</a>
-      <a id="siteBtnLink" class="btn pri" href="#">Launch CS Arcade &rarr;</a>
+      <a href="https://vm-64.github.io/play-js-games/" style="font:700 .85rem monospace;color:var(--accent);text-decoration:none;word-break:break-all">https://vm-64.github.io/play-js-games/</a>
+      <a class="btn pri" href="https://vm-64.github.io/play-js-games/">Launch CS Arcade &rarr;</a>
     </div>
   </main>
 
   <script>
-    // Dynamically construct exact URL so it never breaks
-    const SITE_URL = "https://" + "vm-64" + ".github.io/" + "play-js-games/";
-    document.getElementById("siteTextLink").href = SITE_URL;
-    document.getElementById("siteTextLink").textContent = SITE_URL;
-    document.getElementById("siteBtnLink").href = SITE_URL;
+    "use strict";
 
-    document.getElementById("theme").onchange = e => document.documentElement.dataset.theme = e.target.value;
-    const c = document.getElementById("c"), ctx = c.getContext("2d");
-    const scEl = document.getElementById("sc"), hiEl = document.getElementById("hi"), hpEl = document.getElementById("hp");
-    let score = 0, best = 0, lives = 3, over = false, last = 0, spawn = 0, cd = 0, lasers = [], enemies = [];
-    const keys = {}, ship = { x: 280, y: 225, r: 12, spd: 280 };
-    const stars = Array.from({ length: 38 }, () => ({ x: Math.random() * 560, y: Math.random() * 260, v: 20 + Math.random() * 40 }));
+    const W = 560, H = 260;
+    const VALID_THEMES = ["slate", "paper", "terracotta", "scholar"];
 
-    onkeydown = e => { if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code)) e.preventDefault(); keys[e.code] = true; };
-    onkeyup = e => keys[e.code] = false;
-    const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-
-    document.getElementById("rst").onclick = () => {
-      score = 0; lives = 3; over = false; lasers = []; enemies = [];
-      ship.x = 280; ship.y = 225; scEl.textContent = 0; hpEl.textContent = 3;
+    const store = {
+      get(k, d) { try { return localStorage.getItem(k) || d; } catch { return d; } },
+      set(k, v) { try { localStorage.setItem(k, v); } catch {} }
     };
 
+    const palette = { ship: "#38bdf8", laser: "#22d3ee", enemy: "#f43f5e" };
+    function refreshPalette() {
+      const styles = getComputedStyle(document.documentElement);
+      palette.ship = styles.getPropertyValue("--ship").trim() || "#38bdf8";
+      palette.laser = styles.getPropertyValue("--laser").trim() || "#22d3ee";
+      palette.enemy = styles.getPropertyValue("--enemy").trim() || "#f43f5e";
+    }
+
+    const themeSel = document.getElementById("theme");
+    const savedTheme = store.get("404_theme", "slate");
+    const initialTheme = VALID_THEMES.includes(savedTheme) ? savedTheme : "slate";
+    document.documentElement.dataset.theme = initialTheme;
+    themeSel.value = initialTheme;
+    refreshPalette();
+
+    themeSel.onchange = e => {
+      const val = VALID_THEMES.includes(e.target.value) ? e.target.value : "slate";
+      document.documentElement.dataset.theme = val;
+      store.set("404_theme", val);
+      refreshPalette();
+      themeSel.blur();
+    };
+
+    const c = document.getElementById("c"), ctx = c.getContext("2d");
+    const scEl = document.getElementById("sc"), hiEl = document.getElementById("hi"), hpEl = document.getElementById("hp");
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      c.width = W * dpr;
+      c.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
+
+    let score = 0;
+    let best = Math.max(0, parseInt(store.get("404_best", "0"), 10) || 0);
+    let lives = 3, over = false, overAt = 0, last = 0, spawn = 0.35, cd = 0;
+    let invuln = 0, hitFlash = 0, pointerActive = false;
+    let lasers = [], enemies = [];
+    hiEl.textContent = best;
+
+    const keys = {}, ship = { x: W / 2, y: H - 35, r: 12, spd: 280 };
+    const stars = Array.from({ length: 38 }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      v: 20 + Math.random() * 40
+    }));
+
+    function resetGame() {
+      score = 0; lives = 3; over = false; overAt = 0;
+      spawn = 0.35; cd = 0; invuln = 0; hitFlash = 0;
+      lasers = []; enemies = [];
+      ship.x = W / 2; ship.y = H - 35;
+      scEl.textContent = 0; hpEl.textContent = 3;
+    }
+
+    const rstBtn = document.getElementById("rst");
+    rstBtn.onclick = () => { resetGame(); rstBtn.blur(); };
+
+    function isInteractiveFocused() {
+      const tag = document.activeElement && document.activeElement.tagName;
+      return tag === "SELECT" || tag === "BUTTON" || tag === "A" || tag === "INPUT" || tag === "TEXTAREA";
+    }
+
+    window.addEventListener("keydown", e => {
+      if (isInteractiveFocused()) return;
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) e.preventDefault();
+      if (over && (e.code === "KeyR" || e.code === "Enter" || (e.code === "Space" && performance.now() - overAt > 450))) {
+        resetGame();
+        return;
+      }
+      keys[e.code] = true;
+    });
+    window.addEventListener("keyup", e => { keys[e.code] = false; });
+
+    function clearInputs() {
+      for (const k in keys) keys[k] = false;
+      pointerActive = false;
+    }
+    window.addEventListener("blur", clearInputs);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) clearInputs();
+      else last = performance.now();
+    });
+
+    function moveShipToPointer(e) {
+      const rect = c.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const px = ((e.clientX - rect.left) / rect.width) * W;
+      const py = ((e.clientY - rect.top) / rect.height) * H;
+      ship.x = Math.max(18, Math.min(W - 18, px));
+      ship.y = Math.max(18, Math.min(H - 18, py));
+    }
+
+    c.addEventListener("pointerdown", e => {
+      if (over) {
+        if (performance.now() - overAt > 400) resetGame();
+        return;
+      }
+      pointerActive = true;
+      c.setPointerCapture?.(e.pointerId);
+      moveShipToPointer(e);
+    });
+    c.addEventListener("pointermove", e => {
+      if (!pointerActive || over) return;
+      moveShipToPointer(e);
+    });
+    const endPointer = () => { pointerActive = false; };
+    c.addEventListener("pointerup", endPointer);
+    c.addEventListener("pointercancel", endPointer);
+
+    function takeDamage() {
+      lives = Math.max(0, lives - 1);
+      hpEl.textContent = lives;
+      hitFlash = 0.25;
+      if (lives <= 0) {
+        over = true;
+        overAt = performance.now();
+        pointerActive = false;
+      }
+    }
+
     function loop(t) {
-      const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
-      stars.forEach(s => { s.y += s.v * dt; if (s.y > 260) { s.y = 0; s.x = Math.random() * 560; } });
+      if (!last) last = t;
+      const dt = Math.min(0.05, Math.max(0, (t - last) / 1000));
+      last = t;
+
+      stars.forEach(s => {
+        s.y += s.v * dt;
+        if (s.y > H) { s.y = 0; s.x = Math.random() * W; }
+      });
 
       if (!over) {
-        let dx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
-        let dy = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0);
-        if (dx && dy) { dx *= 0.707; dy *= 0.707; }
-        ship.x = Math.max(18, Math.min(542, ship.x + dx * ship.spd * dt));
-        ship.y = Math.max(18, Math.min(242, ship.y + dy * ship.spd * dt));
+        if (!pointerActive) {
+          let dx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
+          let dy = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0);
+          if (dx && dy) { dx *= 0.7071; dy *= 0.7071; }
+          ship.x = Math.max(18, Math.min(W - 18, ship.x + dx * ship.spd * dt));
+          ship.y = Math.max(18, Math.min(H - 18, ship.y + dy * ship.spd * dt));
+        }
 
         cd = Math.max(0, cd - dt);
-        if (keys.Space && cd === 0) { lasers.push({ x: ship.x, y: ship.y - 12 }); cd = 0.18; }
-        lasers.forEach(l => l.y -= 480 * dt);
-        lasers = lasers.filter(l => l.y > -10);
+        invuln = Math.max(0, invuln - dt);
+        hitFlash = Math.max(0, hitFlash - dt);
 
+        if ((keys.Space || pointerActive) && cd === 0) {
+          lasers.push({ x: ship.x, y: ship.y - 12 });
+          cd = 0.18;
+        }
+        lasers.forEach(l => l.y -= 480 * dt);
+        lasers = lasers.filter(l => l.y > -12);
+
+        const kills = score / 10;
         if ((spawn -= dt) <= 0) {
-          const r = 13 + Math.random() * 6;
-          enemies.push({ x: r + Math.random() * (560 - r * 2), y: -r, r, v: 90 + Math.min(140, score * 2) });
-          spawn = Math.max(0.35, 1 - score * 0.015);
+          const r = 13 + Math.random() * 5;
+          enemies.push({
+            x: r + 4 + Math.random() * (W - (r + 4) * 2),
+            y: -r,
+            r,
+            v: 75 + Math.min(135, kills * 4.5)
+          });
+          spawn = Math.max(0.42, 1.15 - kills * 0.025);
         }
 
         for (let i = enemies.length - 1; i >= 0; i--) {
-          const e = enemies[i]; e.y += e.v * dt;
-          const hitL = lasers.findIndex(l => Math.hypot(e.x - l.x, e.y - l.y) < e.r + 4);
+          const e = enemies[i];
+          e.y += e.v * dt;
+
+          const hitL = lasers.findIndex(l => Math.hypot(e.x - l.x, e.y - l.y) < e.r + 5);
           if (hitL > -1) {
-            lasers.splice(hitL, 1); enemies.splice(i, 1);
-            score += 10; best = Math.max(best, score);
-            scEl.textContent = score; hiEl.textContent = best; continue;
+            lasers.splice(hitL, 1);
+            enemies.splice(i, 1);
+            score += 10;
+            if (score > best) {
+              best = score;
+              store.set("404_best", String(best));
+            }
+            scEl.textContent = score;
+            hiEl.textContent = best;
+            continue;
           }
-          if (Math.hypot(e.x - ship.x, e.y - ship.y) < e.r + 9 || e.y - e.r > 260) {
-            enemies.splice(i, 1); hpEl.textContent = Math.max(0, --lives);
-            if (lives <= 0) over = true;
+
+          if (e.y - e.r > H) {
+            enemies.splice(i, 1);
+            takeDamage();
+            if (over) break;
+          } else if (invuln <= 0 && Math.hypot(e.x - ship.x, e.y - ship.y) < e.r + 9) {
+            enemies.splice(i, 1);
+            invuln = 0.85;
+            takeDamage();
+            if (over) break;
           }
         }
       }
 
-      ctx.clearRect(0, 0, 560, 260);
+      ctx.clearRect(0, 0, W, H);
+
       ctx.fillStyle = "rgba(255,255,255,0.45)";
       stars.forEach(s => ctx.fillRect(s.x, s.y, 1.5, 1.5));
 
-      ctx.fillStyle = css("--laser");
+      ctx.fillStyle = palette.laser;
       lasers.forEach(l => ctx.fillRect(l.x - 2, l.y - 8, 4, 12));
 
+      ctx.font = "bold 10px monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
       enemies.forEach(e => {
-        ctx.fillStyle = css("--enemy"); ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, 6.28); ctx.fill();
-        ctx.fillStyle = "#fff"; ctx.font = "bold 10px monospace"; ctx.textAlign = "center"; ctx.fillText("404", e.x, e.y + 3);
+        ctx.fillStyle = palette.enemy;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = "#020617";
+        ctx.strokeText("404", e.x, e.y + 0.5);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText("404", e.x, e.y + 0.5);
       });
 
-      ctx.fillStyle = css("--ship"); ctx.beginPath();
-      ctx.moveTo(ship.x, ship.y - 13); ctx.lineTo(ship.x - 11, ship.y + 12); ctx.lineTo(ship.x, ship.y + 6); ctx.lineTo(ship.x + 11, ship.y + 12);
-      ctx.fill();
+      if (invuln <= 0 || Math.floor(invuln * 16) % 2 === 0) {
+        ctx.fillStyle = palette.ship;
+        ctx.beginPath();
+        ctx.moveTo(ship.x, ship.y - 13);
+        ctx.lineTo(ship.x - 11, ship.y + 12);
+        ctx.lineTo(ship.x, ship.y + 6);
+        ctx.lineTo(ship.x + 11, ship.y + 12);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      if (hitFlash > 0) {
+        ctx.fillStyle = "rgba(244, 63, 94, 0.22)";
+        ctx.fillRect(0, 0, W, H);
+      }
 
       if (over) {
-        ctx.fillStyle = "rgba(2,6,23,.8)"; ctx.fillRect(0, 0, 560, 260);
-        ctx.fillStyle = "#f8fafc"; ctx.font = "bold 18px sans-serif"; ctx.textAlign = "center";
-        ctx.fillText("HULL BREACHED — SCORE: " + score, 280, 125);
-        ctx.fillStyle = "#94a3b8"; ctx.font = "13px sans-serif";
-        ctx.fillText("Click Restart or Launch CS Arcade below", 280, 148);
+        ctx.fillStyle = "rgba(2,6,23,.84)";
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 18px system-ui,sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "alphabetic";
+        ctx.fillText("HULL BREACHED — SCORE: " + score, W / 2, H / 2 - 8);
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "13px system-ui,sans-serif";
+        ctx.fillText("Press R / Enter, tap canvas, or click Restart", W / 2, H / 2 + 16);
       }
+
       requestAnimationFrame(loop);
     }
     requestAnimationFrame(loop);
